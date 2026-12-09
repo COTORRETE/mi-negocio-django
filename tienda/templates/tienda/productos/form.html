@@ -1,13 +1,23 @@
 {% extends 'base.html' %}
 {% block title %}{{ titulo }}{% endblock %}
+{% block breadcrumbs %}
+<nav class="breadcrumbs" aria-label="Ruta de navegación"><ol>
+    <li><a href="{% url 'inicio' %}">Inicio</a></li>
+    <li><a href="{% url 'lista_productos' %}">Productos</a></li>
+    <li aria-current="page">{{ titulo }}</li>
+</ol></nav>
+{% endblock %}
 {% block content %}
-<div class="card">
-    <h2>{{ titulo }}</h2>
-    <form method="post">
+<div class="card form-card">
+    <h1>{{ titulo }}</h1>
+    <p class="subtitle" style="margin-bottom:1.25rem;">Los campos con <span class="required-mark">*</span> son obligatorios.</p>
+    <form method="post" novalidate data-loading>
         {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit" class="btn btn-success">Guardar</button>
-        <a href="{% url 'lista_productos' %}" class="btn btn-secondary">Cancelar</a>
+        {% include 'includes/form_fields.html' %}
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">💾 Guardar</button>
+            <a href="{% url 'lista_productos' %}" class="btn btn-light">Cancelar</a>
+        </div>
     </form>
 </div>
 {% endblock %}

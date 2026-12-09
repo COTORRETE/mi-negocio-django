@@ -1,31 +1,69 @@
 {% extends 'base.html' %}
 {% block title %}Productos{% endblock %}
+{% block breadcrumbs %}
+<nav class="breadcrumbs" aria-label="Ruta de navegación"><ol>
+    <li><a href="{% url 'inicio' %}">Inicio</a></li>
+    <li aria-current="page">Productos</li>
+</ol></nav>
+{% endblock %}
 {% block content %}
-<div class="card">
-    <h2>Lista de Productos</h2>
-    <a href="{% url 'crear_producto' %}" class="btn btn-success">+ Nuevo Producto</a>
-    <table>
-        <thead>
-            <tr><th>ID</th><th>Nombre</th><th>Precio</th><th>Stock</th><th>Categoría</th><th>Activo</th><th>Acciones</th></tr>
-        </thead>
-        <tbody>
-            {% for producto in productos %}
-            <tr>
-                <td>{{ producto.id }}</td>
-                <td>{{ producto.nombre }}</td>
-                <td>${{ producto.precio }}</td>
-                <td>{{ producto.stock }}</td>
-                <td>{{ producto.categoria.nombre }}</td>
-                <td>{% if producto.activo %}✅{% else %}❌{% endif %}</td>
-                <td>
-                    <a href="{% url 'editar_producto' producto.pk %}" class="btn btn-warning">Editar</a>
-                    <a href="{% url 'eliminar_producto' producto.pk %}" class="btn btn-danger">Eliminar</a>
-                </td>
-            </tr>
-            {% empty %}
-            <tr><td colspan="7">No hay productos registrados.</td></tr>
-            {% endfor %}
-        </tbody>
-    </table>
+<div class="page-head">
+    <div>
+        <h1>Catálogo de productos</h1>
+        <p class="subtitle">{{ total }} producto{{ total|pluralize }} encontrado{{ total|pluralize }}</p>
+    </div>
+    {% if user.is_authenticated %}<a href="{% url 'crear_producto' %}" class="btn btn-primary">+ Nuevo producto</a>{% endif %}
 </div>
+
+<form method="get" class="filters" role="search">
+    <div class="field">
+        <label for="q">Buscar producto</label>
+        <input type="search" id="q" name="q" class="form-control" placeholder="Ej. frijol, leche…" value="{{ q }}">
+    </div>
+    <div class="field">
+        <label for="categoria">Categoría</label>
+        <select id="categoria" name="categoria" class="form-control">
+            <option value="">Todas</option>
+            {% for c in categorias %}<option value="{{ c.pk }}" {% if c.pk|stringformat:"s" == categoria_sel %}selected{% endif %}>{{ c.nombre }}</option>{% endfor %}
+        </select>
+    </div>
+    <button type="submit" class="btn btn-secondary">Buscar</button>
+    {% if q or categoria_sel %}<a href="{% url 'lista_productos' %}" class="btn btn-light">Limpiar</a>{% endif %}
+</form>
+
+{% if page_obj.object_list %}
+<div class="catalog">
+    {% for producto in page_obj %}
+    <article class="product-card">
+        <div class="product-thumb" aria-hidden="true">🛍️</div>
+        <div class="product-body">
+            <span class="badge">{{ producto.categoria.nombre }}</span>
+            <h3>{{ producto.nombre }}</h3>
+            {% if producto.descripcion %}<p class="product-desc">{{ producto.descripcion|truncatechars:70 }}</p>{% endif %}
+            <div>
+                {% if not producto.activo %}<span class="badge badge-off">Inactivo</span>
+                {% elif producto.stock == 0 %}<span class="badge badge-out">Agotado</span>
+                {% elif producto.stock <= 5 %}<span class="badge badge-low">Quedan {{ producto.stock }}</span>
+                {% else %}<span class="badge badge-ok">Stock: {{ producto.stock }}</span>{% endif %}
+            </div>
+            <p class="product-price">${{ producto.precio }}</p>
+        </div>
+        {% if user.is_authenticated %}
+        <div class="product-foot actions">
+            <a href="{% url 'editar_producto' producto.pk %}" class="btn btn-outline btn-sm" aria-label="Editar {{ producto.nombre }}">✏️ Editar</a>
+            <a href="{% url 'eliminar_producto' producto.pk %}" class="btn btn-danger btn-sm" aria-label="Eliminar {{ producto.nombre }}">🗑️ Borrar</a>
+        </div>
+        {% endif %}
+    </article>
+    {% endfor %}
+</div>
+{% include 'includes/pagination.html' %}
+{% else %}
+<div class="card empty-state">
+    <span class="empty-icon" aria-hidden="true">🔍</span>
+    {% if q or categoria_sel %}<p>Sin resultados para tu búsqueda.</p>
+    {% else %}<p>No hay productos registrados aún.</p>{% endif %}
+    {% if user.is_authenticated %}<a href="{% url 'crear_producto' %}" class="btn btn-primary">Agregar el primero</a>{% endif %}
+</div>
+{% endif %}
 {% endblock %}

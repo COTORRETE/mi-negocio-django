@@ -1,88 +1,64 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Mi Negocio{% endblock %}</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: Arial, sans-serif; background: #f4f6f8; color: #333; }
-        header {
-            background: #1e293b; color: #fff; padding: 15px 30px;
-            display: flex; justify-content: space-between; align-items: center;
-        }
-        header h1 { font-size: 22px; }
-        header nav a {
-            color: #fff; text-decoration: none; margin-left: 20px; font-weight: bold;
-        }
-        header nav a:hover { color: #38bdf8; }
-        .container { max-width: 1100px; margin: 30px auto; padding: 0 20px; }
-        .card {
-            background: #fff; border-radius: 8px; padding: 20px;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.1); margin-bottom: 20px;
-        }
-        .btn {
-            display: inline-block; padding: 10px 16px; border-radius: 6px;
-            text-decoration: none; color: #fff; font-weight: bold; border: none;
-            cursor: pointer; font-size: 14px; margin: 2px;
-        }
-        .btn-primary { background: #2563eb; }
-        .btn-success { background: #16a34a; }
-        .btn-danger { background: #dc2626; }
-        .btn-warning { background: #d97706; }
-        .btn-secondary { background: #64748b; }
-        .btn:hover { opacity: 0.9; }
-        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
-        th, td { padding: 10px; text-align: left; border-bottom: 1px solid #e2e8f0; }
-        th { background: #f1f5f9; }
-        .messages { list-style: none; margin-bottom: 15px; }
-        .messages li { padding: 10px; border-radius: 6px; margin-bottom: 8px; }
-        .messages .success { background: #dcfce7; color: #166534; }
-        .messages .error { background: #fee2e2; color: #991b1b; }
-        footer { text-align: center; padding: 20px; color: #64748b; font-size: 13px; }
-
-        /* Estilos para formularios (Paso 2.2) */
-        .form-control {
-            width: 100%; padding: 10px; margin-bottom: 12px;
-            border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px;
-        }
-        .form-check-input { margin-right: 8px; }
-        form label { font-weight: bold; display: block; margin-bottom: 4px; }
-        form p { margin-bottom: 12px; }
-    </style>
+    <title>{% block title %}Tienda El Rinconcito{% endblock %} · El Rinconcito</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
 </head>
 <body>
-    <header>
-        <h1>🛒 Mi Negocio</h1>
-        <nav>
-            <a href="{% url 'inicio' %}">Inicio</a>
-            <a href="{% url 'lista_productos' %}">Productos</a>
-            <a href="{% url 'lista_categorias' %}">Categorías</a>
-            <a href="{% url 'lista_clientes' %}">Clientes</a>
-            {% if user.is_authenticated %}
-                <a href="{% url 'dashboard' %}">Dashboard</a>
-                <span style="color:#38bdf8; margin-left: 20px;">👤 {{ user.username }}</span>
-                <form action="{% url 'logout' %}" method="post" style="display:inline;">
-                    {% csrf_token %}
-                    <button type="submit" class="btn btn-danger" style="margin-left:10px;">Cerrar sesión</button>
-                </form>
-            {% else %}
-                <a href="{% url 'login' %}">Iniciar sesión</a>
-            {% endif %}
-        </nav>
+    <a href="#contenido" class="skip-link">Saltar al contenido</a>
+    {% with current=request.resolver_match.url_name %}
+    <header class="site-header">
+        <div class="nav-wrap">
+            <a href="{% url 'inicio' %}" class="logo" aria-label="Tienda El Rinconcito, ir al inicio">
+                <span class="logo-mark" aria-hidden="true">🏪</span> El Rinconcito
+            </a>
+            <button type="button" class="menu-toggle" id="menu-toggle" aria-label="Abrir menú" aria-controls="main-nav" aria-expanded="false">☰</button>
+            <nav class="main-nav" id="main-nav" aria-label="Navegación principal">
+                <a class="nav-link {% if current == 'inicio' %}active{% endif %}" href="{% url 'inicio' %}" {% if current == 'inicio' %}aria-current="page"{% endif %}>Inicio</a>
+                <a class="nav-link {% if current == 'lista_productos' or current == 'crear_producto' or current == 'editar_producto' or current == 'eliminar_producto' %}active{% endif %}" href="{% url 'lista_productos' %}">Productos</a>
+                <a class="nav-link {% if current == 'lista_categorias' or current == 'crear_categoria' or current == 'editar_categoria' or current == 'eliminar_categoria' %}active{% endif %}" href="{% url 'lista_categorias' %}">Categorías</a>
+                <a class="nav-link {% if current == 'lista_clientes' or current == 'crear_cliente' or current == 'editar_cliente' or current == 'eliminar_cliente' %}active{% endif %}" href="{% url 'lista_clientes' %}">Clientes</a>
+                {% if user.is_authenticated %}
+                    <a class="nav-link {% if current == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}">Panel</a>
+                    <span class="nav-user">👤 {{ user.username }}</span>
+                    <form action="{% url 'logout' %}" method="post" class="nav-form">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-logout">Cerrar sesión</button>
+                    </form>
+                {% else %}
+                    <a class="nav-link {% if current == 'login' %}active{% endif %}" href="{% url 'login' %}">Iniciar sesión</a>
+                {% endif %}
+            </nav>
+        </div>
     </header>
-    <div class="container">
+    {% endwith %}
+
+    <main class="container" id="contenido">
+        {% block breadcrumbs %}{% endblock %}
+
         {% if messages %}
-            <ul class="messages">
+            <ul class="messages" role="status" aria-live="polite">
                 {% for message in messages %}
-                    <li class="{{ message.tags }}">{{ message }}</li>
+                    <li class="message {{ message.tags }}">
+                        <span>{% if message.tags == 'success' %}✅{% elif message.tags == 'error' %}⚠️{% else %}ℹ️{% endif %} {{ message }}</span>
+                        <button type="button" class="message-close" aria-label="Cerrar mensaje">×</button>
+                    </li>
                 {% endfor %}
             </ul>
         {% endif %}
+
         {% block content %}{% endblock %}
-    </div>
-    <footer>
-        Proyecto Integrador - Software que Crece con tu Negocio &copy; {% now "Y" %}
+    </main>
+
+    <footer class="site-footer">
+        <p>© {% now "Y" %} Tienda El Rinconcito — Lo que necesitas, aquí en tu esquina.</p>
     </footer>
+    <script src="{% static 'js/app.js' %}"></script>
 </body>
 </html>

@@ -1,13 +1,24 @@
 {% extends 'base.html' %}
-{% block title %}Eliminar Cliente{% endblock %}
+{% block title %}Eliminar cliente{% endblock %}
+{% block breadcrumbs %}
+<nav class="breadcrumbs" aria-label="Ruta de navegación"><ol>
+    <li><a href="{% url 'inicio' %}">Inicio</a></li>
+    <li><a href="{% url 'lista_clientes' %}">Clientes</a></li>
+    <li aria-current="page">Eliminar</li>
+</ol></nav>
+{% endblock %}
 {% block content %}
-<div class="card">
-    <h2>¿Eliminar cliente?</h2>
-    <p>¿Estás seguro de eliminar a "<strong>{{ cliente.nombre }}</strong>"?</p>
+<div class="card danger-card" style="margin-left:auto;margin-right:auto;">
+    <div class="danger-icon" aria-hidden="true">⚠️</div>
+    <h1>¿Eliminar cliente?</h1>
+    <p>Estás a punto de eliminar <strong>"{{ cliente.nombre }}"</strong>.</p>
+    <div class="warning-box" role="alert">Esta acción no se puede deshacer.</div>
     <form method="post">
         {% csrf_token %}
-        <button type="submit" class="btn btn-danger">Sí, eliminar</button>
-        <a href="{% url 'lista_clientes' %}" class="btn btn-secondary">Cancelar</a>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-danger">Sí, eliminar</button>
+            <a href="{% url 'lista_clientes' %}" class="btn btn-light">No, volver</a>
+        </div>
     </form>
 </div>
 {% endblock %}

@@ -1,13 +1,22 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.db.models import Count, Sum
+from django.core.paginator import Paginator
+from django.db.models import Count, Sum, Q
 from .models import Categoria, Producto, Cliente
 from .forms import CategoriaForm, ProductoForm, ClienteForm
 
+def _paginar(request, queryset, por_pagina):
+    """Devuelve (page_obj, querystring) conservando los filtros en los enlaces."""
+    page_obj = Paginator(queryset, por_pagina).get_page(request.GET.get('page'))
+    params = request.GET.copy()
+    params.pop('page', None)
+    querystring = params.urlencode()
+    return page_obj, (querystring + '&' if querystring else '')
+
 # ---------- INICIO ----------
 def inicio(request):
-    productos = Producto.objects.filter(activo=True)
+    productos = Producto.objects.filter(activo=True).select_related('categoria')
     categorias = Categoria.objects.all()
     return render(request, 'tienda/inicio.html', {
         'productos': productos,
@@ -16,8 +25,14 @@ def inicio(request):
 
 # ---------- CATEGORÍAS (CRUD) ----------
 def lista_categorias(request):
-    categorias = Categoria.objects.all()
-    return render(request, 'tienda/categorias/lista.html', {'categorias': categorias})
+    q = request.GET.get('q', '').strip()
+    categorias = Categoria.objects.all().order_by('nombre')
+    if q:
+        categorias = categorias.filter(Q(nombre__icontains=q) | Q(descripcion__icontains=q))
+    page_obj, querystring = _paginar(request, categorias, 10)
+    return render(request, 'tienda/categorias/lista.html', {
+        'page_obj': page_obj, 'querystring': querystring, 'q': q,
+    })
 
 @login_required
 def crear_categoria(request):
@@ -55,8 +70,20 @@ def eliminar_categoria(request, pk):
 
 # ---------- PRODUCTOS (CRUD) ----------
 def lista_productos(request):
-    productos = Producto.objects.all()
-    return render(request, 'tienda/productos/lista.html', {'productos': productos})
+    q = request.GET.get('q', '').strip()
+    categoria_sel = request.GET.get('categoria', '').strip()
+    productos = Producto.objects.select_related('categoria')
+    if q:
+        productos = productos.filter(Q(nombre__icontains=q) | Q(descripcion__icontains=q))
+    if categoria_sel.isdigit():
+        productos = productos.filter(categoria_id=int(categoria_sel))
+    else:
+        categoria_sel = ''
+    page_obj, querystring = _paginar(request, productos, 8)
+    return render(request, 'tienda/productos/lista.html', {
+        'page_obj': page_obj, 'querystring': querystring, 'total': page_obj.paginator.count,
+        'q': q, 'categoria_sel': categoria_sel, 'categorias': Categoria.objects.order_by('nombre'),
+    })
 
 @login_required
 def crear_producto(request):
@@ -95,8 +122,16 @@ def eliminar_producto(request, pk):
 # ---------- CLIENTES (CRUD) ----------
 @login_required
 def lista_clientes(request):
-    clientes = Cliente.objects.all()
-    return render(request, 'tienda/clientes/lista.html', {'clientes': clientes})
+    q = request.GET.get('q', '').strip()
+    clientes = Cliente.objects.all().order_by('nombre')
+    if q:
+        clientes = clientes.filter(
+            Q(nombre__icontains=q) | Q(email__icontains=q) | Q(telefono__icontains=q)
+        )
+    page_obj, querystring = _paginar(request, clientes, 10)
+    return render(request, 'tienda/clientes/lista.html', {
+        'page_obj': page_obj, 'querystring': querystring, 'total': page_obj.paginator.count, 'q': q,
+    })
 
 @login_required
 def crear_cliente(request):

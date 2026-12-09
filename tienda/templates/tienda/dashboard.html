@@ -1,81 +1,68 @@
 {% extends 'base.html' %}
-
-{% block title %}Dashboard - Mi Negocio{% endblock %}
+{% block title %}Panel de control{% endblock %}
+{% block breadcrumbs %}
+<nav class="breadcrumbs" aria-label="Ruta de navegación"><ol>
+    <li><a href="{% url 'inicio' %}">Inicio</a></li>
+    <li aria-current="page">Panel</li>
+</ol></nav>
+{% endblock %}
 {% block content %}
-<h2 style="margin-bottom:20px;">📊 Panel de Control</h2>
-<!-- Tarjetas de resumen -->
-<div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:15px; margin-bottom:25px;">
-<div class="card" style="text-align:center;">
-<h3 style="color:#2563eb;">{{ total_categorias }}</h3>
-<p>Categorías</p>
-</div>
-<div class="card" style="text-align:center;">
-<h3 style="color:#16a34a;">{{ total_productos }}</h3>
-<p>Productos</p>
-</div>
-<div class="card" style="text-align:center;">
-<h3 style="color:#d97706;">{{ total_clientes }}</h3>
-<p>Clientes</p>
-</div>
-<div class="card" style="text-align:center;">
-<h3 style="color:#dc2626;">{{ productos_sin_stock }}</h3>
-<p>Sin stock</p>
-</div>
-</div>
-<!-- Valor del inventario y activos -->
-<div class="card">
-<h3>Resumen general</h3>
-<p><strong>Productos activos:</strong> {{ productos_activos }}</p>
-<p><strong>Valor estimado del inventario:</strong> ${{ valor_inventario }}</p>
-</div>
-<!-- Productos por categoría -->
-<div class="card">
-<h3>Productos por categoría</h3>
-<table>
-<thead>
-
-<tr><th>Categoría</th><th># Productos</th></tr>
-</thead>
-<tbody>
-{% for cat in por_categoria %}
-<tr>
-<td>{{ cat.nombre }}</td>
-<td>{{ cat.num_productos }}</td>
-</tr>
-{% empty %}
-<tr><td colspan="2">No hay categorías registradas.</td></tr>
-{% endfor %}
-</tbody>
-</table>
-</div>
-<!-- Últimos productos -->
-<div class="card">
-<h3>Últimos productos agregados</h3>
-<table>
-<thead>
-<tr><th>ID</th><th>Nombre</th><th>Precio</th><th>Stock</th></tr>
-</thead>
-<tbody>
-{% for p in ultimos_productos %}
-<tr>
-<td>{{ p.id }}</td>
-<td>{{ p.nombre }}</td>
-<td>${{ p.precio }}</td>
-<td>{{ p.stock }}</td>
-</tr>
-{% empty %}
-<tr><td colspan="4">No hay productos registrados.</td></tr>
-{% endfor %}
-</tbody>
-</table>
-<a href="{% url 'lista_productos' %}" class="btn btn-primary" style="margin-top:15px;">Ver todos los productos</a>
+<div class="page-head">
+    <div><h1>Panel de control</h1><p class="subtitle">Resumen de El Rinconcito</p></div>
 </div>
 
-<!-- Accesos rápidos -->
+<div class="stats">
+    <div class="stat"><div class="stat-num">{{ total_categorias }}</div><div class="stat-label">Categorías</div></div>
+    <div class="stat stat-green"><div class="stat-num">{{ total_productos }}</div><div class="stat-label">Productos</div></div>
+    <div class="stat stat-yellow"><div class="stat-num">{{ total_clientes }}</div><div class="stat-label">Clientes</div></div>
+    <div class="stat stat-red"><div class="stat-num">{{ productos_sin_stock }}</div><div class="stat-label">Sin stock</div></div>
+</div>
+
 <div class="card">
-<h3>Accesos rápidos</h3>
-<a href="{% url 'crear_producto' %}" class="btn btn-success">+ Nuevo Producto</a>
-<a href="{% url 'crear_categoria' %}" class="btn btn-success">+ Nueva Categoría</a>
-<a href="{% url 'crear_cliente' %}" class="btn btn-success">+ Nuevo Cliente</a>
+    <h2>Resumen general</h2>
+    <p><strong>Productos activos:</strong> {{ productos_activos }}</p>
+    <p><strong>Suma de precios del catálogo:</strong> ${{ valor_inventario }}</p>
+</div>
+
+<div class="two-col">
+    <div class="card">
+        <h2>Productos por categoría</h2>
+        <div class="table-wrap">
+        <table class="data-table">
+            <thead><tr><th>Categoría</th><th class="num"># Productos</th></tr></thead>
+            <tbody>
+            {% for cat in por_categoria %}
+                <tr><td data-label="Categoría">{{ cat.nombre }}</td><td data-label="Productos" class="num">{{ cat.num_productos }}</td></tr>
+            {% empty %}
+                <tr class="empty-row"><td colspan="2">No hay categorías registradas.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        </div>
+    </div>
+    <div class="card">
+        <h2>Últimos productos</h2>
+        <div class="table-wrap">
+        <table class="data-table">
+            <thead><tr><th>Nombre</th><th class="num">Precio</th><th class="num">Stock</th></tr></thead>
+            <tbody>
+            {% for p in ultimos_productos %}
+                <tr><td data-label="Nombre">{{ p.nombre }}</td><td data-label="Precio" class="num">${{ p.precio }}</td><td data-label="Stock" class="num">{{ p.stock }}</td></tr>
+            {% empty %}
+                <tr class="empty-row"><td colspan="3">No hay productos registrados.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Accesos rápidos</h2>
+    <div class="actions">
+        <a href="{% url 'crear_producto' %}" class="btn btn-primary">+ Nuevo producto</a>
+        <a href="{% url 'crear_categoria' %}" class="btn btn-secondary">+ Nueva categoría</a>
+        <a href="{% url 'crear_cliente' %}" class="btn btn-outline">+ Nuevo cliente</a>
+    </div>
 </div>
 {% endblock %}

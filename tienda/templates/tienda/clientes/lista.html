@@ -1,30 +1,58 @@
 {% extends 'base.html' %}
 {% block title %}Clientes{% endblock %}
+{% block breadcrumbs %}
+<nav class="breadcrumbs" aria-label="Ruta de navegación"><ol>
+    <li><a href="{% url 'inicio' %}">Inicio</a></li>
+    <li aria-current="page">Clientes</li>
+</ol></nav>
+{% endblock %}
 {% block content %}
+<div class="page-head">
+    <div>
+        <h1>Clientes</h1>
+        <p class="subtitle">{{ total }} cliente{{ total|pluralize }} registrado{{ total|pluralize }}</p>
+    </div>
+    <a href="{% url 'crear_cliente' %}" class="btn btn-primary">+ Nuevo cliente</a>
+</div>
+
+<form method="get" class="filters" role="search">
+    <div class="field">
+        <label for="q">Buscar cliente</label>
+        <input type="search" id="q" name="q" class="form-control" placeholder="Nombre, correo o teléfono" value="{{ q }}">
+    </div>
+    <button type="submit" class="btn btn-secondary">Buscar</button>
+    {% if q %}<a href="{% url 'lista_clientes' %}" class="btn btn-light">Limpiar</a>{% endif %}
+</form>
+
 <div class="card">
-    <h2>Lista de Clientes</h2>
-    <a href="{% url 'crear_cliente' %}" class="btn btn-success">+ Nuevo Cliente</a>
-    <table>
-        <thead>
-            <tr><th>ID</th><th>Nombre</th><th>Email</th><th>Teléfono</th><th>Dirección</th><th>Acciones</th></tr>
-        </thead>
+    {% if page_obj.object_list %}
+    <div class="table-wrap">
+    <table class="data-table">
+        <thead><tr><th>Nombre</th><th>Correo</th><th>Teléfono</th><th>Dirección</th><th>Acciones</th></tr></thead>
         <tbody>
-            {% for cliente in clientes %}
+        {% for cliente in page_obj %}
             <tr>
-                <td>{{ cliente.id }}</td>
-                <td>{{ cliente.nombre }}</td>
-                <td>{{ cliente.email }}</td>
-                <td>{{ cliente.telefono }}</td>
-                <td>{{ cliente.direccion }}</td>
-                <td>
-                    <a href="{% url 'editar_cliente' cliente.pk %}" class="btn btn-warning">Editar</a>
-                    <a href="{% url 'eliminar_cliente' cliente.pk %}" class="btn btn-danger">Eliminar</a>
+                <td data-label="Nombre"><strong>{{ cliente.nombre }}</strong></td>
+                <td data-label="Correo">{{ cliente.email }}</td>
+                <td data-label="Teléfono">{{ cliente.telefono }}</td>
+                <td data-label="Dirección">{{ cliente.direccion }}</td>
+                <td class="cell-actions">
+                    <div class="actions">
+                        <a href="{% url 'editar_cliente' cliente.pk %}" class="btn btn-outline btn-sm" aria-label="Editar {{ cliente.nombre }}">✏️ Editar</a>
+                        <a href="{% url 'eliminar_cliente' cliente.pk %}" class="btn btn-danger btn-sm" aria-label="Eliminar {{ cliente.nombre }}">🗑️ Borrar</a>
+                    </div>
                 </td>
             </tr>
-            {% empty %}
-            <tr><td colspan="6">No hay clientes registrados.</td></tr>
-            {% endfor %}
+        {% endfor %}
         </tbody>
     </table>
+    </div>
+    {% include 'includes/pagination.html' %}
+    {% else %}
+    <div class="empty-state">
+        <span class="empty-icon" aria-hidden="true">👥</span>
+        <p>{% if q %}Sin resultados para tu búsqueda.{% else %}No hay clientes registrados aún.{% endif %}</p>
+    </div>
+    {% endif %}
 </div>
 {% endblock %}

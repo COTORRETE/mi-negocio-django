@@ -19,3 +19,5 @@ Thumbs.db
 # Configuración del editor
 .vscode/
 .idea/
+# Archivos generados por collectstatic (Render los genera en build.sh)
+staticfiles/
